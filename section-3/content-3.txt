@@ -1,0 +1,11 @@
+the main doc of how to use gcc: Uhttps://gcc.gnu.org/onlinedocs/gcc.pdf
+gcc main.c -o main
+./main
+
+further gcc options:
+gcc -c main.c -m64 -O0 -gdwarf-2 -std=c99 -Wall -o main
+
+delete all executables in the current directory and subdirectories:
+find ./ -name *.out -exec rm -i {} \;
+
+

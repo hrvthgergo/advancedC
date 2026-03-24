@@ -1,0 +1,78 @@
+most programs in the real world will not be small and simple
+to dealing with larger programs you need to divide the problem into multiple sub problems and then try to tackle it one by one.
+c provides all features to efficiently do it.
+
+when start dealing with larger programs it must be organized around multiple files.
+you can enter your code for particular module into one file, for another module into a different file and so on.
+separate things based on their functionality into easily managed sections.
+decentralize your program into many numbers of sub-modules.
+
+to this decentralization:
+- create a header file for each of the c files, except main.c, having the same name as the c file but with .h extension.
+- within .h files you should declare:
+    - data types, 
+    - macros, and
+    - function prototypes/signatures that you want to make available to other modules.
+
+compilers generates intermediate object files with .o extension for each source file that it compiles.
+
+separately compiling the code contained in the listed *.c files.
+    - errors will be identified separately.
+$ gcc other.c main.c -o main
+$ ./main
+
+$ gcc *.c -o main
+
+you can compile each module separately and using the -c command-line option:
+    - it tells the compiler not to link your file
+    - does not produce an executable file
+    - retains the intermediate object file that it creates
+it compiles the file other.c into an object file other.o
+$ gcc -c other.c
+
+the following sequence compiles and links, as last step creating an executable file main:
+$ gcc -c other.c
+$ gcc -c main.c
+
+e.g. working larger program, to reduce re-compilation:
+$ gcc -c recomp.c -> compile recomp.c into recomp.o
+$ gcc recomp.o exec.o display.o -o myProgram -> link all object files into an executable file myProgram recompiling only the recomp.c file.
+
+makefiles:
+power and elegance :)
+this utility allows us to specify a list of files and their dependencies in a special file known as Makefile.
+make programe auto recompiles files only when necessary based on the modification times of a file
+so make finds that source.c file is newer than the corresponding source.o file, it will auto recompile source.c into source.o
+you can specify source files that depend on header files
+if a module is dependent on a source.c and another header.h file, and you change anything inside the header.h header file, the make utility auto recompile the source.c file,
+based on the fact that the header file is newer than the source file.
+
+e.g.:
+SRC = source1.c source2.c main.c
+
+OBJ = source1.o source2.o main.o
+
+PROG = myProgram$(PROG): $(OBJ) -> target: dependencies
+	$(CC) $(OBJ) -o $(PROG) -> use tab!
+
+$(OBJ): $(SRC) -> each obj file depends on its corresponding source files
+
+$ make
+
+communicating over files:
+in the file that calls the function, you should always make certain to include a prototype declaration,
+so the compiler knows the function's argument types and the type of the return value.
+
+functions contained in separate files can communicate through external variables,
+an extension to the concept of the global variables.
+
+an external variable is one whose value can be accessed and changed by another module.
+
+to reference the value of an external global variable from another module you must declare the variable to be accessed
+using the keyword extern.
+
+extern int externalVar;
+
+you can define a global variable within a module that can be accessed within this module using the static keyword.
+
+static int globalstaticvar;

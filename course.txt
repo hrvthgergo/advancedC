@@ -1,0 +1,264 @@
+INTEGER
+
+	- char; signed or unsigned
+	- int; signed, unsigned && short, long, long long
+
+REAL NUMBER
+
+	- float
+	- double; long
+
+Hints:
+	- float.h declares FLT/DBL/LDBL_MIN/MAX
+	- consider not comparing real numbers. For exact equality (==), but rather check real numbers are within acceptable tolerance in this cases
+
+COMPLEX NUMBER
+
+	C99
+	- float/double/long double _Complex
+	- invoke complex.h and use complex as data_type
+
+	C89
+	- __complex__ int/.../float/.../long double
+	- __real__/__imag__.var
+
+ENUM
+
+	- custom data type used for storing constant (cannot be changed!) integer vales and referring to them by names. By default these values are of type signed int
+
+Syntax: enum container_name{enum_1[=1], enum_2,...,enum_n} variable_name;
+	enum container_name variable_name;
+
+	- useful in conjunctions with the switch statement;
+		the compiler can warn you if you have failed to handle one of the enum values
+
+UNION
+
+STRUCT
+
+ARRAY
+	Flexible Array Members (C99)
+		- you can declare an array without a dimension and whose size is flexible in nature
+		Syntax: data_type variable_name[]; declared by specifying empty square brackets
+		- avoid/follow:	
+			can be declared only as last member of a struct
+			can contain at most one FAM,
+			cannot be the only member of a struct
+			any struct containing a FAM cannot be a member of another struct
+			struct with FAM cannot be statically initialized, must be allocated dynamically (malloc)
+		- a struct with FAM reduces the number of allocations for it by half (less memory occupied, save the storage for one additional pointer)
+		??? just declare an array of size 0 or 1 and reallocate
+
+	Variable Length - avoid to use!!
+		- an array whose length is defined in terms of an expression evaluated at execution time
+		- does not mean that you can modify the length of the array after you created
+			you can use a variable when specifying the array dimensions when first create it
+		- size_t data type
+		- the used C?? supporting? -> you can validate by:
+			#ifdef __STDC_NO_VLA__
+			printf("VLAs are not supported.\n");
+			exit(1);
+			#endif
+
+POINTER
+
+STORAGE CLASS
+
+Storage class: describe the scope, visibility/linkage and life-time(existence in memory) features of variables and function.
+Syntax: storage_class data_type variable/function_name
+	storage_class can be one of them:
+	- auto (automatic storage duration); created when the block in which they are defied is entered,
+	exist while the block is active, freed when the block is exited -> exist only when they are needed.
+	- static (static storage duration) -> exists during the entire program execution.
+	- extern -> tells us that a variable is defined elsewhere, not within the same block it is used
+	- register -> a processor register in one of a small set of data holding places that are part of the computer processor,
+	holds an istruction, a storage address or any kind of data,
+	this storage class is used to define local vars that should be stored in a register instead of RAM,
+	it makes the use of register var to be much faster than RAM stored ones.
+
+Hints:
+	auto:
+	- all local vars have auto storage duration by default.
+	- auto = least privilege, creation and undeployment are related the function it was declared.
+	- using auto in declaration can cause C/C++ incompatibility as auto has a different meaning in C++.
+
+
+	extern:
+	- an extern var is a global var initialized with a legal value where it is declared in order to be used elsewhere,
+	an extension to the concept of global variables.
+	- extern main purpose to be able to accessed between two different files which are part of a large program,
+	functions contained in separate files can communicate through external variables.
+	- extern has to be declared as a global variable (outside of any function) and initialize at the origin declaration;
+		//first declare a var, you need to make sure its global, you can have an extern var excpet its global
+		int externalGlobalVar = *init*;
+		or
+		int externalGlobalVar;
+		// define the var again preceding the extern storage class without init
+		extern int externalGlobalVar;
+		or
+		extern int externalGlobalVar = *init*;
+		//these two ways are mutually exclusive
+	- extern function can be used without the header file-based process.
+
+	static:
+	- static causes the var/func's scope to be restricted to the file in which it is declared, 
+	preserving their value even after they are out of their scope
+	- static vars retain the value of previous call, not reinitialized as they are in heap
+		// not reinitialized
+		static int count = 0;
+		//reinitialize
+		static int count;
+		count = 1;
+	- static -> linkage within the parent function/file <-> extern linkage through files
+	- in case of function, if it is not declared a function is going to be extern data_type function_name by default 
+		-> use as decorator, as __inner_func__() -> static data_type function_name
+	- no static vars within structures the stucco can be static, but a var element cannot -> memory allocation for struct members should be contiguous
+	- register a var to store local vars (cannot be global) in a register instead of RAM -> usage of the var will be much faster/quicker/efficient
+		lifetime - remains only when control is within the block
+		cannot obtain the address of a register var using pointer, it does not have a memory location, '&' cannot be used
+		for cycle var, e.g. register int i;
+	- an extern function can be called from a file where it is not defined, where it does not need to be defined in a header file
+	we can bypass using header file, to identify the compilar about the locality of the given function using the extern keyword
+	using extern keyword preceeding the function declaration takes the fuction global to any file in the program and can be called from outside the file
+	- when static is applied to a local var it instructs the compiler to keep the var in existence during the life-time of the program
+	no new memory is allocated between function/block calls, they are not re-declared
+	- when static is applied to a global var it causes that the var's scope to be restricted to the file within declared -> opposite of extern
+	- when static is applied to a function, it restricts the function's scope to the file within declared -> created a local function
+	- static vars are allocated memory on the heap, not on stack
+	- if you need to define a globar var whose value does not have to be accessed from another file, declare the var to be static
+	- a func can be extern or static, extern is the default storage class
+	- static var should not be declared inside a function -> the entire structure elements must to be placed together, should reside in the same memory segment (stack or heap)
+	- use register for variables which are most frequently used in a function
+	it is the compiler's decision to put it in a register or not
+	- local vars and formal params can be declared as register variables
+	the lifetime of register vars remains noly when control is within the block
+	you cannot obtain the address of a register var using pointers as it does not have a memory location, the unary '&' operator cannot be used with register variables
+	$ register int x;
+	for (x=1; x <= 15; x++) {}
+
+	$ int x = 15;
+	$ register int *ptr = &x;
+	$ printf("%d\n", *ptr);
+
+	- val1 = x;
+	- val2 = x;
+	- a smart compiler might notice that you use x twice without chnagig, so it temporarly store x value in a register
+	- if you use volatile, you tell the compiler that x can change unexpectedly, so it must reload x from memory every time it is used
+
+
+ABOUT MEMORY:
+
+	- there are three types of memory: static, stack, heap
+
+	- compilation time, runtime
+
+	- C is not a memory safe language, you can read memory addresses both before it is safe to and after it is expired -> lifetime; how memory is allocated and deallocated 
+	- what is the segment of memory the object is sorted
+	- the stack or call frame memory and static memory these are the two main memory places we store variables. Those of them have further subsegments but they are the main memory places.
+	- within call frame/stack the program stores auto variables and params, they are safe to use after initialization and expiries when function call returns, the main danger with these vars is if you return or share addresses of auto vars outside of its scope, it is can crash your program
+	- static and global vars are stored within static memory segment, they are alway safe to use and never expire during the duration of your program, be aware of declaring read-only static vars
+
+	THE STACK (SPACE) -> auto variables are sorted in, inside of a function called call frame:
+		- the memory is allocated automatically, also called as local/auto/stack variables
+		- used to store variables that are created inside of a fuction
+		- stores temp variables
+		- lifo data structure managed and optimized by the cpu, no need to manage the memory yourself, vars are allocated and freed(deleted) automatically.
+		- memory space is allocated after initialization and expired once out of scope 
+		- there is a limit on the size of vars that can be stored on the stack, if a program tries to put too much info on the stack -> stack overflow.
+		usually occours when using recursion
+		- stack vars are local in nature, when a function exits all of its vars are freed off hte stack
+		- never return pointer to a stack value -> it is expired as the function due
+		- analyze and be familiar with the variables in the code based on their lifetime, especially in case of pointers
+		- an uninitialized variable does not have a lifetime
+		- there can be multiple instances of a single automatic variable, as call to a function can occur from anywhere, from any stack depth
+		- call stack = higher memory address
+		- dynamically handled assigned and pop upped during between function calls, the lifetime of these variables mostly spans for a really-really short timeframe
+
+        use stack:
+		- when you are dealing with small vars, only need to persist as log as the function using them is alive
+	
+	STATIC (SPACE):
+		- static variables are initialized before main function is called
+		- static analysis of your code is typically performed at compile time; type checking, warning checks
+		- static memory space; decidable at compile time
+		- lifetime of static variables is the entire duration of a process
+		- static and global variables are allocated in the static memory segment, that is a different memory segment. Static memory segment is divided into two part -> uninitialized and initialized segments.
+		- static memory lower memory address
+		- availability of vars spans the duration of the program, but static memory is fixed in size when the program is compiled
+		
+	Lifetime -> when is a memory address is safe for reading, when expired?
+		- for local/auto/stack variables lifetime is closely related to scope
+		- for static variables scope and lifetime of variables are unrelated to.
+
+	HEAP (SPACE) -> dynamic memory space
+
+		PREFACE:
+		- unlike auto and static memory, dynamic memory gives us the ability to grow our memory usage on demand
+		- managed by the programmer, memory i snot automatically managed
+		- dynamic memory lifetime -> safe after allocation and init, expires after free
+		- allocated at runtime
+		- you can define the lifetime of dynamic vars, as its safe to use after you allocated and intend expired after you free it. That means that also, you are responsible for  the lifetime of these vars.s
+		- heap memory can grow up till the os will oblige it cannot -> grow to fit the dataset size if can
+		- main danger using dynamic memory space is memory leakage, use valgrind to identify those leakage parts -> valgring --leak-check=full file.name, or
+		  something is malloc'ed must be free'd :)
+		- the only restriction on the size of the heap is the physical size of memory in the machine that is available for the program
+		
+		use heap:
+		- when you need to allocate a large block of memmory, e.g. large array, a big struct
+		- when you need to keep that variable around a long time, a global
+		- when you need vars that can change size dynamically
+
+		USAGE:
+		- sizeof() -> built in operator
+
+		-malloc: memory allocator:
+			more likely to use for structs
+			provide a raw block of heap, which size of is requested in bytes
+			returns a pointer, which can be a null pointer in case when your system is unable to provide the sized block of memory you asked for
+			the allocate memory is not yet initialized
+			size_t data type: a special data type that declare an unsigned integer type used to represent the size of objects in bytes. It is defined in the stddef. h header and is commonly used to represent the size of arrays, memory blocks, and strings
+		-calloc: to dynamically allocating array like memory space
+			calloc(num_of_elems, size_of_an_elem)
+
+		-free: reclaim the allocated memory
+			lifetime is not scope, so as good practice after you free a particular pointer, go ahead and assign a null pointer/ the null memory address -> e.g. 
+						free(str);
+						str = NULL;
+
+
+
+#DEFINE STATEMENT
+
+	- a preprocessor directive, to define symbolic, or manifest, constants in a program
+	- use only uppercase letters and underscores for definition
+
+		#define YES 1
+		#define TWO_PI 2.0*3.14
+
+	- no semicolon at the end, no equal sign
+	- not a variable, a sequence of characters that replaces all occurrences of the #defined container
+		(vs in case of const declaration you define a constant value with a specified type)
+	- !!!check again as a MACRO!!!
+
+TYPEDEF
+
+	- create your own name for an existing data type, does not actually define a new data type, only a new type name
+		typedef int* i_pointer; (#define I_POINTER int *)
+	- in case of struct it is save you writing the word 'struct', not to do so
+		!!use typedefs for types that combine arrays, pointers or functions
+		!!use typedefs for portable types
+		!!use typedefs for casting
+
+COMPILING:
+	-> $gcc -Wextra -Wall 
+
+	- one file:
+		$gcc main.c -o executable_name
+
+	- multiple source file:
+		$gcc -c first.c -> first.o
+		$gcc -c second.c -> second.o
+		$gcc first.o second.o -o my_program
+
+	- using header file
+

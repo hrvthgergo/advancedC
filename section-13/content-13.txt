@@ -1,0 +1,138 @@
+preprocessor
+------------
+
+the process of creating a C program:
+- preprocessor -> textual substitution, handles #include, #define, #undef, #ifdef, #ifndef, #else, #elif, #endif
+- compilation -> compiles source code to assembly code
+- assembler -> converts assembly code to object code
+- linker -> links object code with libraries and creates executable file
+- loader -> loads executable file into memory and runs it
+
+- preprocessor is not part of the compiler, a separate step, invoked before any code gets compiled
+essentially a text substitution tool
+
+main three tasks:
+1) removes all the comments
+2) include all of the files from various libs, that the program needs to compile
+3) expansion of macro definitions
+
+- all preprocessor directives begin with # symbol
+- preprocessors help with conditional compilation
+
+conditional compilation:
+------------------------s
+- includes a set of commands that tell the compiler to accept or ignore certain block of infomration
+or code according to conditions at the time of compilation
+- construct is much like the if selection statement
+
+- every #if consturct ends with an #endif
+- #ifdef -> #if defined(name)
+- #ifndef -> #if !defined(name)
+- multiple-part conditional preprocessor construct: #if, #elif, #else, #endif
+
+
+#ifdef:
+-------
+- checks whether an identifier is currently defined, by the #define directive or by the -D option on the command line
+- gcc -D MACRO program.C
+
+#ifdef identifier
+.
+.
+.
+#endif newline
+
+- identifiers cannot be any keywords or enum constants
+
+#ifndef:
+--------
+- checks whether an identifier is currently undefined
+- often used to define a constant if it is not defined
+
+#ifndef identifier
+    #define identifier value
+.
+.
+.
+#endif newline
+
+#if:
+----
+- test the value of a constant expression, specified through #define statement or -D command line option
+
+#if constant_expression
+
+- the operand must be a constant integer expression
+without any incre/decre, sizeof, pointer, address and cast operators
+- if an identifier is used in the expression, and not currently defined, the compiler treats as it were the constant zero
+
+#else, #elif:
+-------------
+
+#ifdef UNIX
+    #define DATADIR "/usr/data"
+#else
+    #define DATADIR "C:\data"
+#endif
+
+gcc -D DATADIR="/usr/data" program.c
+
+include guards using #ifndef:
+-----------------------------
+- to prevent multiple inclusion of a file
+- prevents multiple definition of the same var/func/macro
+- the definition in the first header file included become the active definition and subsequent inclusions are ignored
+ensures that the contents of a header file are processed into source file only once
+- always protect code in header files in this way
+
+#ifndef _STDIO_H
+#define _STDIO_H
+.
+.
+.
+#endif
+
+#undef:
+-------
+- to undefine an identifier you have previously defined
+- cancel an earlier #define definition
+
+#undef identifier
+
+#pragma:
+--------
+- pragmatic infromations lets you place compiler instructions into your source code
+- compiler specific
+- can be used to control memory set aside fro auto various
+- to set the strictness of error checking
+- to eable nonstandard langugae features
+
+#pragma token_name
+#pragma c9x on
+
+#pragma GCC dependency "filename" -> check the relative dates of the current file, and another, issues a warning if the other file is more recent
+#pragma GCC poison printf sprintf fprintf -> remove a list of identifiers completely from the program, you dont want to use a function by anyone
+#pragma GCC system_header -> treat the file as a system header file
+sys headers are header files that come with the OS or compiler
+all warning s are suppressed while gcc is processing a sys header
+
+#pragma once -> works similar to using include guards, but less portable
+#pragma GCC warning "message" -> a single literal warning message, the prepocessor issue a warning
+#pragma GCC error "message" -> a single literal error message, the prepocessor issue an error
+#pragma message "message" -> a single literal message, print string as a compiler message on compilation
+
+#error:
+-------
+- causes the prepocessor to issue an error message that includes any text in the directive
+- code is going to compile unlikel yin case of pragma errors
+- use it for compiler depending code
+
+#if ___STDC_VERSION__ != 201112L
+#error NOT C11
+#endif
+
+#line:
+------
+- set the file name and the line number of the line following the directive to new values
+
+#line linenum "filename"

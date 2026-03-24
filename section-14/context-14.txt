@@ -1,0 +1,44 @@
+macros
+
+- macro is essentially a piece of code based on the #define directive
+- macros behave similar to normal functions 
+- macros are a text processing feature and are expanded and replaced by macro definition
+- macros insert code directly into the program -> textual substitution, producing inline code, a statement in your program
+- in terms of modern programming practices macros are considered outdated, but it takes proggramers life easier
+
+syntax:
+
+#define MACRO macro_body
+
+e.g.
+
+#define PX printf("x is %d.\n", x);
+
+- preprocessor replaces macro name with the macro body
+- macros run intil the first newline following the #,
+limited to one line in length by default unless using the backslash (\) operator
+
+gcc -E source_file.c -> to expand everything, all lines of macros in case of debugging
+
+macros vs. functions
+
+- macros are preprocessed, all macros would be processed before your program compiles
+- functions are compiled and not preprocessed
+when you call a function, it has to allocate some data, a newly allocated stack frame, it is a n overhead, that macroes does not
+- therefore macros are faster than functions, because program control must shift to where function is and then return to the calling program
+it takes longer than inline code (macros)
+- it does not mean significant difference, so macros that is used one in a program probably will not have any noticable improvement on runtime
+- macro inside nested loop is a much better candidate for runtime optimization
+- use program profilers -> help to identify where a profram spends the most time
+
+- if you use the same macro 20 times you get 20 lines of code inseerted into your program,
+if you use the same function 20 times you get just one copy of the function statement -> less space is used
+
+- in case of macros, you do not have to worry about variable types,
+because macros deal with char strings, not with actual values
+functions give you type checking
+but for this reason macros can have odd side effects
+
+- inline functions are the best alternatives to macros, 
+using inline keyword you are hinting to the compiler to embed the function body inside the caller, just like macros
+but inline keyword is merely a hint to the compiler, not a strict rule, ad the compiler can decide to ignore

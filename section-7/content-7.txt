@@ -1,0 +1,60 @@
+type qualifiers:
+to give the compiler more information about the intended use of variables and functions.
+
+1) const ( the read-only qualifier):
+-----------------------------------
+- the compilers allows you to associate the const qualifier with variables whose values will not be chnaged by the program.
+- const varibale is placed into read-only memory
+
+const double pi = 3.141592654;
+const int days[12] = {31,28,31,30,31,30,31,31,30,31,30,31};
+
+const const const ... == const
+
+const float *pf; // pointer to a constant float value, cannot change the value it points to
+float const *pfc; // same as above
+
+float * const pt; // constant pointer to a float value, cannot change the pointer address
+const float * const ppt; // constant pointer to a constant float value
+
+const char * month[12] = {"January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"};
+extern const char * month
+
+2) volatile (the non-caching qualifier):
+----------------------------------------
+
+tells the compiler explicitly that the specified variable will change its value.
+prevents the compiler from caching variables.
+
+use cases:
+- if a var value could change unexpectedly
+- the optimizer must be careful to reload the variable every time it is used instead of holding a copy in a register
+- tells to the compiler to make sure it gets the most up-to-date value of the variable, do not cache it
+
+there are three types of vars should be use volatile;
+- memory-mapped peripheral registers,
+- global vars modified by an interrupt service routine,
+- global vars accessed by multiple tasks in a multithreaded application.
+
+volatile int loc1;
+volatile int* ploc;
+
+a hardware clock setting normally should not be changed by the program -> make it const
+however it is changed by an agency(processor/thread) other than the program -> make it volatile
+
+volatile const int loc or const volatile int loc; 
+
+3) restrict (the exclusive qualifier):
+-------------------------------------
+- used in pointers declarations only.
+
+int * restrict intPtrA;
+
+tells the compiler that;
+- a particular pointer is the only reference to the value it points to throughout its scope,
+- the same value is not referenced by any other pointer or variable within that scope,
+- the pointer is the sole initial means of accessing a data objects,
+- it does not need to add any additonnal checks,
+- without the restrict keyword, the compiler has to assume that
+some other identifier might have changed the data in between two uses of the pointer,
+- the use of pointing to variable values is exclusive.
